@@ -1,0 +1,40 @@
+{
+  "name": "@agentropolis/ai-sdk",
+  "version": "0.1.0",
+  "description": "Agent Preflight for the Vercel AI SDK: one x402-paid call before your agent pays, acts on fetched data, signs or swaps returns allow / warn / block. Skipped checks never pass.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": ["ai-sdk", "vercel-ai-sdk", "ai", "tools", "agent", "x402", "preflight", "guardrail", "security", "prompt-injection", "base", "usdc", "agentropolis"],
+  "homepage": "https://seenly-kit-finder.vercel.app/preflight",
+  "repository": { "type": "git", "url": "git+https://github.com/seenly721/agentropolis-examples.git", "directory": "packages/ai-sdk" },
+  "bugs": { "email": "hello@agentropolis.io" },
+  "author": "Agentropolis <hello@agentropolis.io>",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "peerDependencies": {
+    "ai": ">=5.0.0",
+    "viem": "^2.21.0",
+    "zod": "^3.25.0 || ^4.0.0"
+  },
+  "dependencies": {
+    "@x402/core": "^2.28.0",
+    "@x402/evm": "^2.28.0",
+    "@x402/fetch": "^2.28.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "ai": "^7.0.127",
+    "typescript": "^5.9.3",
+    "viem": "^2.57.2",
+    "zod": "^4.6.5"
+  }
+}

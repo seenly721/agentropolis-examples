@@ -133,6 +133,31 @@ Each example here does the same four things with a different agent framework:
 | CrewAI (Python) | [`python/crewai_example.py`](python/crewai_example.py) | `crewai-tools[mcp]` `MCPServerAdapter` | `x402` (Python) |
 | OpenAI Agents SDK (Python) | [`python/openai_agents_example.py`](python/openai_agents_example.py) | `agents.mcp.MCPServerStreamableHttp` | `x402` (Python) |
 
+## Agent Preflight: one check before your agent acts
+
+[Agent Preflight](https://seenly-kit-finder.vercel.app/preflight) is one x402-paid call your agent makes **before** it pays, acts on fetched data, signs or swaps. It runs the right checks in parallel and returns `allow` / `warn` / `block`, the reasons, each check's status and a receipt hash. A check that is down comes back as `skipped` and turns the verdict into `warn`. It never counts as a pass. If every check is down you get a 503 and are not charged.
+
+| Mode | Price | Checks |
+| --- | --- | --- |
+| `pay` | $0.01 | Pay Guard (payee, price, asset, network) + URL Safety + payment-injection screen |
+| `data` | $0.01 | Payload Check + injection screen + URL Safety on links in the data |
+| `sign` | $0.02 | Presign Guard (simulation, drainer approvals, permits) + OFAC screen of the counterparty |
+| `swap` | $0.02 | Token Preflight (honeypot, taxes, owner powers) + Trade Preflight (buy/sell simulation at your size) |
+| `deep` | $0.03 | `sign` + Approval Exposure on the signing wallet |
+
+MCP endpoint (Streamable HTTP, tools `preflight_pay` … `preflight_deep`, paid per tool call with x402):
+`https://seenly-kit-finder.vercel.app/api/preflight/mcp`. HTTP: `POST https://seenly-kit-finder.vercel.app/api/preflight/{mode}`.
+
+| Framework | File | Dry run (lists tools, spends nothing) | One paid call |
+| --- | --- | --- | --- |
+| OpenAI Agents SDK | [`python/preflight_openai_agents.py`](python/preflight_openai_agents.py) | `python preflight_openai_agents.py` | `--pay` → `preflight_swap` ($0.02) |
+| CrewAI | [`python/preflight_crewai.py`](python/preflight_crewai.py) | `python preflight_crewai.py` | `--pay` → `preflight_data` ($0.01) |
+| LangChain | [`python/preflight_langchain.py`](python/preflight_langchain.py) | `python preflight_langchain.py` | `--pay` → `preflight_sign` ($0.02) |
+| Any MCP client (Python) | [`python/agentropolis_preflight.py`](python/agentropolis_preflight.py) | `list_tools()` | `preflight(tool, args, pay=True)` |
+| Vercel AI SDK | [`packages/ai-sdk`](packages/ai-sdk) (`@agentropolis/ai-sdk`) | n/a | `agentPreflightTools({ account })` |
+
+Add `--agent` to let a model call Preflight as a tool (needs `OPENAI_API_KEY`). The same `MAX_PAYMENT_USD` cap applies. Paid tool calls go through `x402MCPSession` from the `x402` Python package, which pays the tool's 402 and retries the call.
+
 ## Safety first
 
 - **No real keys in this repo, ever.** Put `BUYER_PRIVATE_KEY` in `.env`, which is git-ignored. Use a dedicated hot wallet holding only a few dollars of USDC.
